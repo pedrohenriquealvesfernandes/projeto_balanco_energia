@@ -1,0 +1,18 @@
+==================== 2026-12-13T19:49:37.349097Z | 01a270f4-21c0-7010-9370-7dfc09c454e5 ====================
+19:49:37.351525 [info ]: Installing dbt project and profile setup
+19:49:37.438617 [info ]: Info Created .vscode/extensions.json with dbt extension recommendation
+19:49:37.559320 [info ]: Success Project created successfully!
+19:49:37.570475 [info ]: Info Project name: jaffle_shop
+19:49:37.570718 [info ]: Info Project directory: jaffle_shop
+19:49:40.365427 [info ]: Info Skipping profile setup.
+19:49:40.366033 [info ]: Validating profile inputs, adapters, and connection
+
+19:49:40.367162 [info ]: dbt 2.0.14
+19:49:40.375552 [info ]: Started loading project
+19:49:40.449027 [info ]: Loading ~/.dbt/profiles.yml
+19:49:40.462677 [info ]: Finished loading project [  0.09s]
+19:49:40.469844 [error]: [IoError (dbt1001)]: Profile 'jaffle_shop' not found in profiles.yml
+  --> .\dbt_project.yml:3:10
+19:49:40.618365 [info ]: 
+==================== Execution Summary =====================
+Finished 'init' with 1 error [3.3s]
