@@ -1,13 +1,14 @@
-from botocore.exceptions import ClientError
-from projeto_balanco_energia.config.credentials3 import s3_client
-import boto3
 import logging
 import requests
-import sys
 import tempfile
 import pyarrow.parquet as pq
 from datetime import datetime, timezone
 from pathlib import Path
+from databricks.sdk import WorkspaceClient 
+from botocore.exceptions import ClientError
+from projeto_balanco_energia.config.credentials import s3_client, DATABRICKS_HOST, DATABRICKS_TOKEN, DATABRICKS_USERNAME, DATABRICKS_PASSWORD
+
+w = WorkspaceClient(host=DATABRICKS_HOST, token=DATABRICKS_TOKEN, username=DATABRICKS_USERNAME, password=DATABRICKS_PASSWORD)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -98,7 +99,7 @@ def ingest_year(year: int) -> None:
         # Verificar se o arquivo existe
         if not local_path.exists():
             raise FileNotFoundError(
-            f"Arquivo não encontrado: {local_path}"
+                f"Arquivo não encontrado: {local_path}"
             )
 
         # Verificar tamanho
@@ -112,7 +113,6 @@ def ingest_year(year: int) -> None:
             )
 
         logger.info("Arquivo baixado: %s", local_path)
-                    
 
         # 4. Validar estrutura Parquet
         with pq.ParquetFile(local_path) as parquet_file:
@@ -138,10 +138,40 @@ def ingest_year(year: int) -> None:
             }
         )
 
-        logger.info(
-            "Ano %s enviado com sucesso para S3.",
-            year
-        )
+    logger.info(
+        "Ano %s enviado com sucesso para S3.", year
+    )
+
+    # 6. Upload da S3 -> LOCAL -> DATABRICKS
+
+    # Criação da pasta data(caso ela não exista) e criação da pasta raw(caso ela não exista) dentro da pasta data
+    data_path = Path('../../data')
+    data_raw_path = Path(data_path / 'raw')
+    if not data_path.exists():
+        data_path.mkdir()
+        if not data_raw_path.exists():
+            data_raw_path.mkdir()
+
+    try:
+        # Verificando se a pasta data e a pasta raw(que está dentro da pasta data) existem localmente
+        if data_path.exists() and data_raw_path.exists():
+            # Verificando se o arquivo parquet do ano em questão existe na pasta data/raw
+            if (data_raw_path / filename).exists():
+                logger.info(f"Arquivo {filename} já existente na {data_raw_path}")
+                return
+            
+        # Baixando os arquivos que estão no bucket s3 pra dentro da pasta data/raw  
+        s3_client.download_file(Bucket=BUCKET_NAME, Key=s3_key, Filename=f'{data_raw_path}/{filename}')
+        logger.info(f"Arquivo {filename} baixado e salvo na pasta: {data_raw_path}")
+        return True
+    except ClientError as e:
+        error_code = e.response['Error']['Code']
+        if error_code == '404':
+            raise FileNotFoundError(f"Objeto não encontrado: {s3_key}")
+        elif error_code == 'AccessDenied':
+            raise PermissionError(f'Acess Denied: {s3_key}')
+        else:
+            raise ValueError(f"AWS error: {s3_key}")    
 
 
 def run_historical_ingestion():
@@ -154,6 +184,6 @@ def run_historical_ingestion():
                 year
             )
 
-
 if __name__ == "__main__":
     run_historical_ingestion()
+
