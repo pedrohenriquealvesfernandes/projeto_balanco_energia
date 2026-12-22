@@ -6,9 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from databricks.sdk import WorkspaceClient 
 from botocore.exceptions import ClientError
-from projeto_balanco_energia.config.credentials import s3_client, DATABRICKS_HOST, DATABRICKS_TOKEN, DATABRICKS_USERNAME, DATABRICKS_PASSWORD
-
-w = WorkspaceClient(host=DATABRICKS_HOST, token=DATABRICKS_TOKEN, username=DATABRICKS_USERNAME, password=DATABRICKS_PASSWORD)
+from projeto_balanco_energia.config.credentials import s3_client
 
 logging.basicConfig(
     level=logging.INFO,
@@ -21,7 +19,6 @@ BUCKET_NAME = "balanco-energia"
 BASE_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/"
 START_YEAR = 2000
 END_YEAR = 2026
-
 
 def ingest_year(year: int) -> None:
     filename = f"BALANCO_ENERGIA_SUBSISTEMA_{year}.parquet"
