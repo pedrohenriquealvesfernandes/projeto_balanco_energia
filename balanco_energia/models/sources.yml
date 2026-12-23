@@ -1,0 +1,7 @@
+sources:
+  - name: balanco
+    database: balanco_energia
+    schema: raw
+    tables:
+      - name: raw_data_balanco_energia
+        description: Geração de energia por hora e região de acordo com cada fonte
